@@ -13,7 +13,7 @@ Running notes for [weirdnet-exchange](https://github.com/WeirdBrains/weirdnet-ex
   [changelog](CHANGELOG.md) lists the migration.
 - Commits: this commit (code, tests, README, changelog and this entry).
 - Checks: `cargo fmt --check`; `cargo clippy --all-targets --all-features -D warnings`;
-  `cargo test --all-features` (15 unit tests, 8 paper-exchange tests, a vault test, a hub test
+  `cargo test --all-features` (13 unit tests, 7 paper-exchange tests, a vault test, a hub test
   and 2 doc tests); `cargo doc --no-deps --all-features` with `-D warnings`;
   `cargo package --locked`; `cargo semver-checks` against
   [0.1.0](https://crates.io/crates/weirdnet-exchange/0.1.0) with the version at 0.2.0 passes
