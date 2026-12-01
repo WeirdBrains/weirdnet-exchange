@@ -6,6 +6,8 @@ All notable changes to this crate are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
 ### Added
 
 - `Granularity::FourHours`: 4-hour candles (`ms()` is 14,400,000, serde name `"four_hours"`),
