@@ -17,7 +17,8 @@ This crate has no exchange adapters and makes no network calls.
 - **Accounts.** `Fill`, `Balance` (available and held), `FeeTier`, `Position` and
   `PositionBook` (weighted-average entry, realized and unrealized PnL, flips), `MarginSummary`.
 - **Market data.** `Trade`, `Ticker`, `BookSnapshot` and `BookDelta`, an `OrderBook` that
-  applies deltas and reports sequence gaps, `Candle` and `CandleBuilder`, and `MarketEvent`.
+  applies deltas and reports sequence gaps, `Candle` and `CandleBuilder` (1m, 5m, 15m, 1h,
+  4h, 6h and 1d `Granularity` widths), and `MarketEvent`.
 - **Adapter traits.** `MarketData` (public data and streams) and `Trading` (balances, fees,
   preview, idempotent placement, cancel, queries, positions and user streams), with
   `Capabilities`; `Exchange` is both. Errors say whether a retry is safe.
@@ -61,6 +62,14 @@ The [design notes](docs/design.md) explain the choices. API documentation is on
 |---|---|---|
 | `vault` | no | `vault::VaultSecret`: credentials from [weirdnet-vault](https://crates.io/crates/weirdnet-vault), scoped per account and venue, test and live kept apart |
 | `service` | no | `feeds::MarketHubs`: books, trades, tickers and candles as [weirdnet-service](https://crates.io/crates/weirdnet-service) hub topics |
+
+## Upgrading from 0.1
+
+0.2.0 adds 4-hour candles (`Granularity::FourHours`) and makes two breaking changes so later
+widths can ship without another break: `Granularity` is `#[non_exhaustive]`, so a `match` on it
+needs a `_ =>` arm, and `Granularity::ALL` is a `&'static [Granularity]` slice instead of a
+fixed-size array (iterate with `for &g in Granularity::ALL`). Serialized names are unchanged.
+See the [changelog](CHANGELOG.md).
 
 ## Status
 

@@ -268,3 +268,32 @@ async fn market_streams_candles_and_trades() {
     assert_eq!((tk.bid.unwrap().price, tk.ask.unwrap().price, tk.last), (p("99"), p("101"), Some(p("95"))));
     assert_eq!(paper.server_time().await.unwrap(), 1_000_000);
 }
+
+#[tokio::test]
+async fn paper_builds_four_hour_candles() {
+    const H: i64 = 3_600_000;
+    let (paper, m) = setup();
+    let mut s = paper.subscribe(std::slice::from_ref(&m.product), &[Channel::Candles(Granularity::FourHours)]).await.unwrap();
+    let t =
+        |id: &str, price: &str, at| Trade { market: m.clone(), trade_id: id.into(), price: p(price), size: q("0.1"), taker_side: None, at_ms: at };
+    paper.record_trade(t("1", "100", H)).unwrap();
+    paper.record_trade(t("2", "110", 3 * H)).unwrap();
+    paper.record_trade(t("3", "90", 4 * H - 1)).unwrap();
+    paper.record_trade(t("4", "95", 4 * H)).unwrap();
+    for _ in 0..4 {
+        assert!(matches!(s.next().await, Some(Ok(MarketEvent::Candle(c))) if c.granularity == Granularity::FourHours));
+    }
+    let page = paper
+        .candles(&CandleQuery {
+            product: m.product.clone(),
+            granularity: Granularity::FourHours,
+            start_ms: 0,
+            end_ms: 8 * H,
+            limit: None,
+            cursor: None,
+        })
+        .await
+        .unwrap();
+    let got: Vec<_> = page.items.iter().map(|c| (c.start_ms, c.open, c.high, c.low, c.close, c.volume)).collect();
+    assert_eq!(got, [(0, p("100"), p("110"), p("90"), p("90"), q("0.3")), (4 * H, p("95"), p("95"), p("95"), p("95"), q("0.1"))]);
+}

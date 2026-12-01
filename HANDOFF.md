@@ -2,6 +2,28 @@
 
 Running notes for [weirdnet-exchange](https://github.com/WeirdBrains/weirdnet-exchange), newest first.
 
+## 2026-12-01: 4-hour candles and a non-exhaustive `Granularity`, for 0.2.0
+
+- What changed: `Granularity::FourHours` (4-hour candles, `ms()` 14,400,000, serde
+  `"four_hours"`, between `OneHour` and `SixHours`), asked for by the Morph team. `Paper` builds
+  and streams 4-hour candles through `Granularity::ALL`. Breaking, so the next release is 0.2.0:
+  `Granularity` is `#[non_exhaustive]` (outside matches need `_ =>`), `Granularity::ALL` is
+  `&'static [Granularity]` instead of `[Granularity; 6]`, and the implicit discriminants of
+  `SixHours` and `OneDay` move up by one. README has an "Upgrading from 0.1" section and the
+  [changelog](CHANGELOG.md) lists the migration.
+- Commits: this commit (code, tests, README, changelog and this entry).
+- Checks: `cargo fmt --check`; `cargo clippy --all-targets --all-features -D warnings`;
+  `cargo test --all-features` (15 unit tests, 8 paper-exchange tests, a vault test, a hub test
+  and 2 doc tests); `cargo doc --no-deps --all-features` with `-D warnings`;
+  `cargo package --locked`; `cargo semver-checks` against
+  [0.1.0](https://crates.io/crates/weirdnet-exchange/0.1.0) with the version at 0.2.0 passes
+  (as a 0.1.x release it fails on `enum_marked_non_exhaustive` and
+  `enum_no_repr_variant_discriminant_changed`, as expected).
+- Not tested: any real venue's 4-hour candles (there are no adapters); `MarketHubs` with
+  4-hour candles beyond the existing hub test.
+- Left: release 0.2.0 and update the [site](https://net.weirdbrains.com/crates/exchange).
+- Next: venue adapters map their native 4-hour interval to `Granularity::FourHours`.
+
 ## 2026-11-25: released v0.1.0
 
 - What changed: the first release, [0.1.0 on crates.io](https://crates.io/crates/weirdnet-exchange/0.1.0),

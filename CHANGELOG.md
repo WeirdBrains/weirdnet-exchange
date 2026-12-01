@@ -6,6 +6,25 @@ All notable changes to this crate are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `Granularity::FourHours`: 4-hour candles (`ms()` is 14,400,000, serde name `"four_hours"`),
+  ordered between `OneHour` and `SixHours`. `Paper` builds and streams them like the other widths.
+
+### Changed (breaking)
+
+- `Granularity` is now `#[non_exhaustive]`. A `match` on it outside this crate needs a `_ =>`
+  arm; later widths can then arrive in minor releases without breaking it.
+- `Granularity::ALL` is now `&'static [Granularity]` (was `[Granularity; 6]`), so its type no
+  longer changes when widths are added. Iterate with `for &g in Granularity::ALL` or
+  `Granularity::ALL.iter().copied()`; `.len()` and indexing work as before.
+- Migrating from 0.1: depend on `weirdnet-exchange = "0.2"`, add a `_ =>` arm to any exhaustive
+  `match` on `Granularity`, and replace by-value iteration of `ALL` or uses of its array type.
+  Serialized names of the existing widths are unchanged.
+- Inserting `FourHours` shifts the implicit discriminants of `SixHours` (4 to 5) and `OneDay`
+  (5 to 6), so `Granularity::SixHours as i64` style casts change. Comparisons between existing
+  widths keep their order; serialized names are unchanged.
+
 ## [0.1.0] - 2026-11-25
 
 ### Added

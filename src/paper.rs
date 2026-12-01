@@ -218,7 +218,7 @@ impl Paper {
             q.pop_front();
         }
         q.push_back(trade.clone());
-        for g in Granularity::ALL {
+        for &g in Granularity::ALL {
             let start = g.start_of(trade.at_ms);
             let series = st.candles.entry((id.clone(), g)).or_default();
             let c = series.entry(start).or_insert_with(|| Candle {

@@ -212,20 +212,28 @@ fn crosses(side: Side, limit: Price, level: Price) -> bool {
     }
 }
 
-/// Candle widths.
+/// Candle widths, ordered narrowest first.
+///
+/// Serialized in snake case (`"one_minute"`, `"four_hours"`, ...). The enum is
+/// `#[non_exhaustive]`: new widths may be added in minor releases, so a `match`
+/// outside this crate needs a `_ =>` arm.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum Granularity {
     OneMinute,
     FiveMinutes,
     FifteenMinutes,
     OneHour,
+    FourHours,
     SixHours,
     OneDay,
 }
 
 impl Granularity {
-    pub const ALL: [Granularity; 6] = [Self::OneMinute, Self::FiveMinutes, Self::FifteenMinutes, Self::OneHour, Self::SixHours, Self::OneDay];
+    /// Every width, narrowest first. A slice, so its type stays the same when widths are added.
+    pub const ALL: &'static [Granularity] =
+        &[Self::OneMinute, Self::FiveMinutes, Self::FifteenMinutes, Self::OneHour, Self::FourHours, Self::SixHours, Self::OneDay];
 
     pub fn ms(self) -> i64 {
         const M: i64 = 60_000;
@@ -234,6 +242,7 @@ impl Granularity {
             Self::FiveMinutes => 5 * M,
             Self::FifteenMinutes => 15 * M,
             Self::OneHour => 60 * M,
+            Self::FourHours => 240 * M,
             Self::SixHours => 360 * M,
             Self::OneDay => 1440 * M,
         }
@@ -431,5 +440,35 @@ mod tests {
         assert_eq!((done.start_ms, done.open, done.high, done.low, done.close, done.volume), (60_000, p("10"), p("12"), p("9"), p("9"), q("3")));
         assert_eq!(cb.current().unwrap().start_ms, 120_000);
         assert_eq!(Granularity::OneDay.start_of(-1), -86_400_000);
+    }
+
+    #[test]
+    fn four_hour_granularity() {
+        let g = Granularity::FourHours;
+        assert_eq!(g.ms(), 14_400_000);
+        assert_eq!(g.start_of(0), 0);
+        assert_eq!(g.start_of(14_399_999), 0);
+        assert_eq!(g.start_of(14_400_000), 14_400_000);
+        assert_eq!(g.start_of(5 * 3_600_000 + 1), 14_400_000);
+        assert_eq!(g.start_of(-1), -14_400_000);
+        assert_eq!(serde_json::to_string(&g).unwrap(), "\"four_hours\"");
+        assert_eq!(serde_json::from_str::<Granularity>("\"four_hours\"").unwrap(), g);
+        assert!(Granularity::OneHour < g && g < Granularity::SixHours);
+    }
+
+    #[test]
+    fn granularity_all_is_ordered_and_round_trips() {
+        assert_eq!(Granularity::ALL.len(), 7);
+        assert!(Granularity::ALL.windows(2).all(|w| w[0] < w[1] && w[0].ms() < w[1].ms()));
+        for &g in Granularity::ALL {
+            let json = serde_json::to_string(&g).unwrap();
+            assert_eq!(serde_json::from_str::<Granularity>(&json).unwrap(), g);
+            assert_eq!(g.start_of(g.ms() * 3 + 7), g.ms() * 3);
+        }
+        let names: Vec<String> = Granularity::ALL.iter().map(|g| serde_json::to_string(g).unwrap()).collect();
+        assert_eq!(
+            names,
+            ["\"one_minute\"", "\"five_minutes\"", "\"fifteen_minutes\"", "\"one_hour\"", "\"four_hours\"", "\"six_hours\"", "\"one_day\""]
+        );
     }
 }
