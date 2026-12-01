@@ -2,6 +2,24 @@
 
 Running notes for [weirdnet-exchange](https://github.com/WeirdBrains/weirdnet-exchange), newest first.
 
+## 2026-12-01: released v0.2.0
+
+- What changed: [0.2.0 on crates.io](https://crates.io/crates/weirdnet-exchange/0.2.0)
+  ([docs.rs](https://docs.rs/weirdnet-exchange/0.2.0)) with the 4-hour candles and breaking
+  `Granularity` changes from the entry below. Tagged
+  [v0.2.0](https://github.com/WeirdBrains/weirdnet-exchange/releases/tag/v0.2.0). The
+  [site page](https://net.weirdbrains.com/crates/exchange) shows 0.2.0.
+- Commits: `1a005f1` (code, tests, docs), `085bbdc` (test counts in this file), `aa8d780`
+  (`release: v0.2.0`, made by `scripts/weirdnet_release.py cut --minor`) and this entry.
+- Checks: CI passed on `085bbdc` (Linux checks, macOS and Windows tests with all features);
+  the release script's checks (fmt, clippy, tests and docs with all features) passed before
+  tagging; `cargo publish` verified the package; crates.io lists 0.2.0 and docs.rs built it.
+- Not tested: as in the entry below. `Cargo.lock` pins `sha2` 0.11.2, which is now yanked on
+  crates.io (pulled in through the optional `vault` feature's dependencies; applications
+  resolve their own lock).
+- Left: nothing for 0.2.0.
+- Next: venue adapters map their native 4-hour interval to `Granularity::FourHours`.
+
 ## 2026-12-01: 4-hour candles and a non-exhaustive `Granularity`, for 0.2.0
 
 - What changed: `Granularity::FourHours` (4-hour candles, `ms()` 14,400,000, serde
@@ -21,7 +39,7 @@ Running notes for [weirdnet-exchange](https://github.com/WeirdBrains/weirdnet-ex
   `enum_no_repr_variant_discriminant_changed`, as expected).
 - Not tested: any real venue's 4-hour candles (there are no adapters); `MarketHubs` with
   4-hour candles beyond the existing hub test.
-- Left: release 0.2.0 and update the [site](https://net.weirdbrains.com/crates/exchange).
+- Left: release 0.2.0 and update the [site](https://net.weirdbrains.com/crates/exchange) (done, above).
 - Next: venue adapters map their native 4-hour interval to `Granularity::FourHours`.
 
 ## 2026-11-25: released v0.1.0
